@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My To-Do List</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>📝 My To-Do List</h1>
+
+    <!-- Pengaturan tampilan -->
+    <div class="settings">
+      <select id="bgColor">
+        <option value="#ffe4f2">Pink</option>
+        <option value="#f0f8ff">Biru Muda</option>
+        <option value="#fff9e6">Krem</option>
+        <option value="#e8ffe8">Hijau Muda</option>
+      </select>
+
+      <select id="fontStyle">
+        <option value="'Poppins', sans-serif">Sans-serif</option>
+        <option value="'Times New Roman', serif">Serif</option>
+      </select>
+
+      <button id="darkModeBtn">🌙</button>
+
+      <div class="font-controls">
+        <button id="decreaseFont">A-</button>
+        <button id="increaseFont">A+</button>
+      </div>
+    </div>
+
+    <!-- Input tugas -->
+    <div class="input-section">
+      <input type="text" id="taskInput" placeholder="Tambah tugas baru..." />
+      <button id="addBtn">Tambah</button>
+    </div>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const input = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const taskList = document.getElementById('taskList');
+    const bgColorSelect = document.getElementById('bgColor');
+    const darkModeBtn = document.getElementById('darkModeBtn');
+    const fontStyleSelect = document.getElementById('fontStyle');
+    const increaseFont = document.getElementById('increaseFont');
+    const decreaseFont = document.getElementById('decreaseFont');
+    const body = document.body;
+
+    let fontSize = 16;
+    let darkMode = false;
+
+    // Tambah tugas
+    addBtn.addEventListener('click', addTask);
+    input.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    function addTask() {
+      const taskText = input.value.trim();
+      if (taskText === '') return;
+
+      const li = document.createElement('li');
+      li.classList.add('fade-in');
+      li.textContent = taskText;
+
+      // Klik untuk tandai selesai
+      li.addEventListener('click', () => {
+        li.classList.toggle('completed');
+      });
+
+      // Double-click untuk edit
+      li.addEventListener('dblclick', () => {
+        const newText = prompt('Edit tugas:', li.firstChild.textContent);
+        if (newText !== null && newText.trim() !== '') {
+          li.firstChild.textContent = newText;
+        }
+      });
+
+      // Tombol hapus
+      const deleteBtn = document.createElement('span');
+      deleteBtn.textContent = '✖';
+      deleteBtn.classList.add('delete');
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        li.classList.add('fade-out');
+        setTimeout(() => li.remove(), 400);
+      });
+
+      li.appendChild(deleteBtn);
+      taskList.appendChild(li);
+      input.value = '';
+    }
+
+    // Ganti background color
+    bgColorSelect.addEventListener('change', () => {
+      body.style.backgroundColor = bgColorSelect.value;
+    });
+
+    // Ganti font style
+    fontStyleSelect.addEventListener('change', () => {
+      document.body.style.fontFamily = fontStyleSelect.value;
+    });
+
+    // Dark mode toggle
+    darkModeBtn.addEventListener('click', () => {
+      darkMode = !darkMode;
+      document.body.classList.toggle('dark');
+      darkModeBtn.textContent = darkMode ? '☀️' : '🌙';
+    });
+
+    // Ganti ukuran font
+    increaseFont.addEventListener('click', () => {
+      fontSize += 2;
+      document.documentElement.style.fontSize = fontSize + 'px';
+    });
+
+    decreaseFont.addEventListener('click', () => {
+      if (fontSize > 10) {
+        fontSize -= 2;
+        document.documentElement.style.fontSize = fontSize + 'px';
+      }
+    });
+  </script>
+</body>
+</html>
